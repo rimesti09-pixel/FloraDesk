@@ -1,11 +1,258 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FloraDesk</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FloraDesk – Inventaire de la pépinière</title>
+  <meta name="description" content="Gérez le stock de votre pépinière et suivez la météo locale.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js" defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#inventory">Aller à l'inventaire</a>
 
+  <header class="site-header">
+    <h1 class="brand">FloraDesk</h1>
+    <p class="tagline">Inventaire de la pépinière</p>
+  </header>
+
+  <div class="layout">
+
+    <aside class="sidebar" aria-label="Indicateurs et météo">
+
+      <section class="panel" aria-labelledby="kpi-title">
+        <h2 id="kpi-title" class="panel__title">Stock en un coup d'œil</h2>
+        <dl class="kpis" aria-live="polite">
+          <div class="kpi">
+            <dt>Références</dt>
+            <dd id="kpi-references">0</dd>
+          </div>
+          <div class="kpi">
+            <dt>Unités en stock</dt>
+            <dd id="kpi-quantity">0</dd>
+          </div>
+          <div class="kpi">
+            <dt>Valeur totale</dt>
+            <dd><span id="kpi-value">0</span> DH</dd>
+          </div>
+          <div class="kpi kpi--alert">
+            <dt>Stocks critiques</dt>
+            <dd id="kpi-critical">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel panel--weather" aria-labelledby="weather-title">
+        <h2 id="weather-title" class="panel__title">Météo de la pépinière</h2>
+
+        <form id="weather-form" class="weather-form" novalidate>
+          <label for="city-input">Ville</label>
+          <div class="weather-form__row">
+            <input id="city-input" name="city" type="text" list="city-list"
+                   placeholder="Ex : Safi" autocomplete="off" required>
+            <datalist id="city-list">
+              <option value="Rabat"></option>
+              <option value="Youssoufia"></option>
+              <option value="Nador"></option>
+              <option value="Safi"></option>
+              <option value="Casablanca"></option>
+              <option value="Agadir"></option>
+              <option value="Marrakech"></option>
+              <option value="Meknès"></option>
+            </datalist>
+            <button type="submit" class="btn btn--accent">Voir la météo</button>
+          </div>
+        </form>
+
+        <div id="weather-loader" class="loader" role="status" hidden>
+          <span class="loader__dot" aria-hidden="true"></span>
+          Chargement de la météo…
+        </div>
+
+        <p id="weather-error" class="message message--error" role="alert" hidden></p>
+
+        <div id="weather-result" class="weather-result" aria-live="polite" hidden>
+          <p class="weather-result__city" id="weather-city"></p>
+          <p class="weather-result__temp"><span id="weather-temp"></span>°C</p>
+          <ul class="weather-result__meta">
+            <li>Vent : <span id="weather-wind"></span> km/h</li>
+            <li>Précipitations : <span id="weather-rain"></span> mm</li>
+          </ul>
+          <p id="weather-advice" class="weather-result__advice"></p>
+        </div>
+      </section>
+    </aside>
+
+    <main class="main" id="inventory">
+
+      <section class="toolbar" aria-label="Recherche, filtre et tri">
+        <div class="field field--search">
+          <label for="search-input">Rechercher une plante</label>
+          <input id="search-input" type="search" placeholder="Nom commun ou scientifique">
+        </div>
+
+        <div class="field">
+          <label for="category-filter">Catégorie</label>
+          <select id="category-filter">
+            <option value="all">Toutes les catégories</option>
+            <option value="Plante d'intérieur">Plante d'intérieur</option>
+            <option value="Aromatique">Aromatique</option>
+            <option value="Arbre fruitier">Arbre fruitier</option>
+            <option value="Succulente">Succulente</option>
+            <option value="Plante ornementale">Plante ornementale</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sort-select">Trier par</label>
+          <select id="sort-select">
+            <option value="name-asc">Nom (A → Z)</option>
+            <option value="name-desc">Nom (Z → A)</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="quantity-asc">Quantité croissante</option>
+            <option value="quantity-desc">Quantité décroissante</option>
+          </select>
+        </div>
+
+        <button type="button" id="add-plant-btn" class="btn btn--primary">Ajouter une plante</button>
+      </section>
+
+      <p id="results-count" class="results-count" aria-live="polite"></p>
+
+      <div id="inventory-loader" class="loader" role="status" hidden>
+        <span class="loader__dot" aria-hidden="true"></span>
+        Chargement de l'inventaire…
+      </div>
+
+      <p id="inventory-error" class="message message--error" role="alert" hidden></p>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <h2 id="empty-title">Aucune plante à afficher</h2>
+        <p id="empty-text">Ajoutez une première plante ou modifiez votre recherche.</p>
+      </div>
+
+      <section id="plants-grid" class="plants-grid" aria-label="Liste des plantes"></section>
+    </main>
+  </div>
+
+  <template id="plant-card-template">
+    <article class="plant-card">
+      <div class="plant-card__media">
+        <img class="plant-card__img" alt="" loading="lazy" hidden>
+        <span class="plant-card__initial" aria-hidden="true"></span>
+        <span class="badge badge--critical" hidden>Stock critique</span>
+      </div>
+      <div class="plant-card__body">
+        <h3 class="plant-card__name"></h3>
+        <p class="plant-card__sci"></p>
+        <p class="plant-card__tags"></p>
+        <dl class="plant-card__figures">
+          <div><dt>Quantité</dt><dd class="plant-card__qty"></dd></div>
+          <div><dt>Prix unitaire</dt><dd class="plant-card__price"></dd></div>
+        </dl>
+        <div class="plant-card__actions">
+          <button type="button" class="btn btn--ghost" data-action="edit">Modifier</button>
+          <button type="button" class="btn btn--danger" data-action="delete">Supprimer</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <dialog id="plant-dialog" class="dialog" aria-labelledby="plant-dialog-title">
+    <form id="plant-form" novalidate>
+      <h2 id="plant-dialog-title">Ajouter une plante</h2>
+      <input type="hidden" id="plant-id" name="id">
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="plant-name">Nom commun</label>
+          <input id="plant-name" name="name" type="text" required aria-describedby="err-name">
+          <p class="field__error" id="err-name" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-scientific">Nom scientifique</label>
+          <input id="plant-scientific" name="scientificName" type="text" aria-describedby="err-scientific">
+          <p class="field__error" id="err-scientific" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-category">Catégorie</label>
+          <select id="plant-category" name="category" required aria-describedby="err-category">
+            <option value="">Choisir…</option>
+            <option value="Plante d'intérieur">Plante d'intérieur</option>
+            <option value="Aromatique">Aromatique</option>
+            <option value="Arbre fruitier">Arbre fruitier</option>
+            <option value="Succulente">Succulente</option>
+            <option value="Plante ornementale">Plante ornementale</option>
+          </select>
+          <p class="field__error" id="err-category" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-exposure">Exposition</label>
+          <select id="plant-exposure" name="exposition" required aria-describedby="err-exposure">
+            <option value="">Choisir…</option>
+            <option value="Plein soleil">Plein soleil</option>
+            <option value="Mi-ombre">Mi-ombre</option>
+            <option value="Lumière indirecte">Lumière indirecte</option>
+            <option value="Ombre">Ombre</option>
+          </select>
+          <p class="field__error" id="err-exposure" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-watering">Arrosage</label>
+          <select id="plant-watering" name="watering" required aria-describedby="err-watering">
+            <option value="">Choisir…</option>
+            <option value="Faible">Faible</option>
+            <option value="Modéré">Modéré</option>
+            <option value="Fréquent">Fréquent</option>
+          </select>
+          <p class="field__error" id="err-watering" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-quantity">Quantité</label>
+          <input id="plant-quantity" name="quantity" type="text" inputmode="numeric" required aria-describedby="err-quantity">
+          <p class="field__error" id="err-quantity" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="plant-price">Prix unitaire (DH)</label>
+          <input id="plant-price" name="price" type="text" inputmode="decimal" required aria-describedby="err-price">
+          <p class="field__error" id="err-price" role="alert"></p>
+        </div>
+
+        <div class="field field--full">
+          <label for="plant-image">URL de l'image (optionnel)</label>
+          <input id="plant-image" name="image" type="text" inputmode="url" aria-describedby="err-image">
+          <p class="field__error" id="err-image" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--ghost" id="cancel-form-btn">Annuler</button>
+        <button type="submit" class="btn btn--primary" id="submit-form-btn">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog dialog--small" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Supprimer cette plante ?</h2>
+    <p id="confirm-text">Cette action est définitive.</p>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" id="confirm-cancel-btn">Garder</button>
+      <button type="button" class="btn btn--danger" id="confirm-delete-btn">Supprimer</button>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <p>FloraDesk – projet Front-End Vanilla JS</p>
+  </footer>
 </body>
 </html>
