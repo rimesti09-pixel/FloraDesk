@@ -1,7 +1,7 @@
 const plantList = document.querySelector("#plantList");
 const emptyState = document.querySelector("#emptyState");
 
-function afficherPlantes(liste) {
+export function afficherPlantes(liste) {
   plantList.textContent = "";
   if (liste.length === 0) {
     emptyState.hidden = false;

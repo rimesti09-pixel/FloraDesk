@@ -1,4 +1,4 @@
-let plants = [];
+export let plants = [];
 export async function loadPlants() {
   try {
     const response = await fetch("plants.json");
