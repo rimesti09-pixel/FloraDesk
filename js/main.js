@@ -1,8 +1,10 @@
 import { loadPlants } from "./data.js";
-import{afficherPlantes} from "./ui.js"
+import{afficherPlantes} from "./ui.js";
+import { calculerKpis } from "./kpis.js";
 
 async function init(){
     const plants= await loadPlants();
     afficherPlantes(plants);
+    const kips = calculerKpis(plants)
 }
 init();
