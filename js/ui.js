@@ -32,6 +32,8 @@ export function afficherPlantes(liste) {
     const price = document.createElement("p");
     price.textContent = plant.price + " DH";
     card.append(price);
+
+    
     if (plant.quantity <= 5) {
       const badge = document.createElement("span");
       badge.className = "critical-badge";
