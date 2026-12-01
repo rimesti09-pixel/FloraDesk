@@ -13,7 +13,6 @@ export function afficherPlantes(liste) {
     const card = document.createElement("article");
     card.className = "plant-card";
     card.dataset.id = plant.id;
-    
 
     const image = document.createElement("img");
     image.src = plant.image;
@@ -25,15 +24,21 @@ export function afficherPlantes(liste) {
     const category = document.createElement("p");
     category.textContent = plant.category;
     card.append(category);
-    
-    const quantity= document.createElement("p");
+
+    const quantity = document.createElement("p");
     quantity.textContent = plant.quantity;
     card.append(quantity);
 
     const price = document.createElement("p");
-        price.textContent = plant.price + " DH";
-        card.append(price);
- plantList.append(card);
-    
+    price.textContent = plant.price + " DH";
+    card.append(price);
+    if (plant.quantity <= 5) {
+      const badge = document.createElement("span");
+      badge.className = "critical-badge";
+      badge.textContent = "Stock critique";
+      card.append(badge);
+      
+    }
+    plantList.append(card);
   });
 }
