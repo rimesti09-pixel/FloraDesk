@@ -50,5 +50,5 @@ export function afficherPlantes(liste) {
 export function afficherKips(Kips){
     totalPlants.textContent = Kips.references;
     totalStock.textContent = Kips.totalQuantity;
-    totalValue.textContent = Kips.totalValue;
+    totalValue.textContent = Kips.totalValue + "DH";
 }
