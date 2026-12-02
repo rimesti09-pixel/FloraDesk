@@ -1,6 +1,8 @@
 const plantList = document.querySelector("#plantList");
 const emptyState = document.querySelector("#emptyState");
-
+const totalPlants = document.querySelector("#totalPlants");
+const totalStock = document.querySelector("#totalStock");
+const totalValue = document.querySelector("#totalValue")
 export function afficherPlantes(liste) {
   plantList.textContent = "";
   if (liste.length === 0) {
@@ -33,7 +35,7 @@ export function afficherPlantes(liste) {
     price.textContent = plant.price + " DH";
     card.append(price);
 
-    
+
     if (plant.quantity <= 5) {
       const badge = document.createElement("span");
       badge.className = "critical-badge";
@@ -41,6 +43,12 @@ export function afficherPlantes(liste) {
       card.append(badge);
       
     }
+    
     plantList.append(card);
   });
+}
+export function afficherKips(Kips){
+    totalPlants.textContent = Kips.references;
+    totalStock.textContent = Kips.totalQuantity;
+    totalValue.textContent = Kips.totalValue;
 }
