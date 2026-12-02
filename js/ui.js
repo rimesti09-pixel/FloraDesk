@@ -2,7 +2,8 @@ const plantList = document.querySelector("#plantList");
 const emptyState = document.querySelector("#emptyState");
 const totalPlants = document.querySelector("#totalPlants");
 const totalStock = document.querySelector("#totalStock");
-const totalValue = document.querySelector("#totalValue")
+const totalValue = document.querySelector("#totalValue");
+const lowStock = document.querySelector("#lowStock")
 export function afficherPlantes(liste) {
   plantList.textContent = "";
   if (liste.length === 0) {
@@ -51,4 +52,6 @@ export function afficherKips(Kips){
     totalPlants.textContent = Kips.references;
     totalStock.textContent = Kips.totalQuantity;
     totalValue.textContent = Kips.totalValue + "DH";
+    lowStock.textContent = Kips.lowStock
+  
 }
