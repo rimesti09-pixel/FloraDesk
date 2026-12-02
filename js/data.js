@@ -16,3 +16,17 @@ export async function loadPlants() {
     return[];
   }
 }
+export function ajouterPlante(name, category, exposition, quantity, price, image){
+    const nouvellePlante = {
+    id: `plt-${Date.now()}`,
+    name: name,
+    category: category,
+    exposition: exposition,
+    quantity: Number(quantity),
+    price: Number(price),
+    image: image
+};
+plants.push(nouvellePlante);
+return nouvellePlante;
+
+}
