@@ -50,8 +50,8 @@ export function afficherPlantes(liste) {
 }
 export function afficherKips(Kips){
     totalPlants.textContent = Kips.references;
-    totalStock.textContent = Kips.totalQuantity;
-    totalValue.textContent = Kips.totalValue + "DH";
+    totalStock.textContent = Kips.totalQuantity.toLocaleString("en-US");
+    totalValue.textContent = Kips.totalValue.toLocaleString("en-US") + " DH";
     lowStock.textContent = Kips.lowStock
   
 }
