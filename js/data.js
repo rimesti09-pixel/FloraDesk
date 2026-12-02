@@ -1,14 +1,7 @@
-import { saveData, getData } from "./storage.js";
 
 export let plants = [];
 export async function loadPlants() {
   try {
-    const savedPlants = getData("plants", null);
-
-    if (savedPlants !== null) {
-      plants = savedPlants;
-      return plants;
-    }
     const response = await fetch("plants.json");
 
     if (!response.ok) {
@@ -16,8 +9,6 @@ export async function loadPlants() {
     }
     const data = await response.json();
     plants = data.plants;
-
-    saveData("plants", plants);
 
     console.table(plants);
     return plants;
