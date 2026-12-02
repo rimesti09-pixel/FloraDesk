@@ -3,7 +3,7 @@ const emptyState = document.querySelector("#emptyState");
 const totalPlants = document.querySelector("#totalPlants");
 const totalStock = document.querySelector("#totalStock");
 const totalValue = document.querySelector("#totalValue");
-const lowStock = document.querySelector("#lowStock")
+const lowStock = document.querySelector("#lowStock");
 export function afficherPlantes(liste) {
   plantList.textContent = "";
   if (liste.length === 0) {
@@ -21,37 +21,49 @@ export function afficherPlantes(liste) {
     image.src = plant.image;
     image.alt = plant.name;
     card.append(image);
+
+    const content = document.createElement("div");
+    content.className = "plant-card-content";
+
+    const cardActions = document.createElement("div");
+    cardActions.className = "plant-card-actions";
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "plant-card-title-row";
+    
     const nom = document.createElement("h3");
     nom.textContent = plant.name;
-    card.append(nom);
-    const category = document.createElement("p");
-    category.textContent = plant.category;
-    card.append(category);
+    titleRow.append(nom);
 
-    const quantity = document.createElement("p");
-    quantity.textContent = plant.quantity;
-    card.append(quantity);
-
-    const price = document.createElement("p");
-    price.textContent = plant.price + " DH";
-    card.append(price);
-
+    
 
     if (plant.quantity <= 5) {
       const badge = document.createElement("span");
       badge.className = "critical-badge";
       badge.textContent = "Stock critique";
-      card.append(badge);
-      
+      titleRow.append(badge);
     }
-    
+    content.append(titleRow);
+    const category = document.createElement("p");
+    category.textContent = plant.category;
+    content.append(category);
+
+    const quantity = document.createElement("p");
+    quantity.textContent = plant.quantity;
+    content.append(quantity);
+
+    const price = document.createElement("p");
+    price.textContent = plant.price + " DH";
+    content.append(price);
+
+    card.append(content);
+    card.append(cardActions);
     plantList.append(card);
   });
 }
-export function afficherKips(Kips){
-    totalPlants.textContent = Kips.references;
-    totalStock.textContent = Kips.totalQuantity.toLocaleString("en-US");
-    totalValue.textContent = Kips.totalValue.toLocaleString("en-US") + " DH";
-    lowStock.textContent = Kips.lowStock
-  
+export function afficherKips(Kips) {
+  totalPlants.textContent = Kips.references;
+  totalStock.textContent = Kips.totalQuantity.toLocaleString("en-US");
+  totalValue.textContent = Kips.totalValue.toLocaleString("en-US") + " DH";
+  lowStock.textContent = Kips.lowStock;
 }
