@@ -1,6 +1,7 @@
-import { loadPlants,ajouterPlante } from "./data.js";
+import { loadPlants,ajouterPlante,plants } from "./data.js";
 import{afficherPlantes,afficherKips} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
+
 const plantDialog = document.querySelector("#plantDialog");
 const plantForm = document.querySelector("#plantForm");
 const openPlantForm = document.querySelector("#openPlantForm");
@@ -28,14 +29,57 @@ cancelPlantForm.addEventListener("click", () => {
 });
 plantForm.addEventListener("submit", (event) => {
 event.preventDefault();
+formError.hidden = true;
 const name = plantName.value.trim();
+const scientificName = plantScientificName.value.trim();
 const category = plantCategory.value;
-});
-async function init(){
-    const plants= await loadPlants();
+const exposition = plantExposition.value;
+const watering = plantWatering.value;
+const quantity = plantQuantity.value;
+const price = plantPrice.value;
+const image = plantImage.value.trim();
+const nameRegex = /^[\p{L}\p{M}0-9'’ -]{2,50}$/u;
+    const quantityRegex = /^\d+$/;
+    const priceRegex = /^\d+(\.\d{1,2})?$/;
+
+    if (!nameRegex.test(name)) {
+        formError.textContent = "Nom invalide.";
+        formError.hidden = false;
+        return;
+    }
+
+    if (!quantityRegex.test(quantity) || !priceRegex.test(price)) {
+        formError.textContent = "Quantité ou prix invalide.";
+        formError.hidden = false;
+        return;
+    }
+
+    ajouterPlante(
+        name,
+        scientificName,
+        category,
+        exposition,
+        watering,
+        quantity,
+        price,
+        image
+    );
+
     afficherPlantes(plants);
 
-    const kpis = calculerKpis(plants)
+    const kpis = calculerKpis(plants);
+    afficherKips(kpis);
+
+    plantForm.reset();
+    plantDialog.close();
+});
+
+
+async function init(){
+    const liste= await loadPlants();
+    afficherPlantes(liste);
+
+    const kpis = calculerKpis(liste)
     afficherKips(kpis);
 }
 init(); 
