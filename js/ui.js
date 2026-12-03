@@ -29,20 +29,25 @@ export function afficherPlantes(liste) {
     cardActions.className = "plant-card-actions";
 
     const deleteButton = document.createElement("button");
-   deleteButton.type = "button";
-   deleteButton.className = "delete-button";
-   deleteButton.textContent = "Supprimer";
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "Supprimer";
 
-   cardActions.append(deleteButton);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-button";
+    editButton.textContent = "Modifier";
+
+    cardActions.append(editButton);
+
+    cardActions.append(deleteButton);
 
     const titleRow = document.createElement("div");
     titleRow.className = "plant-card-title-row";
-    
+
     const nom = document.createElement("h3");
     nom.textContent = plant.name;
     titleRow.append(nom);
-
-    
 
     if (plant.quantity <= 5) {
       const badge = document.createElement("span");
