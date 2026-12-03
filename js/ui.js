@@ -28,6 +28,13 @@ export function afficherPlantes(liste) {
     const cardActions = document.createElement("div");
     cardActions.className = "plant-card-actions";
 
+    const deleteButton = document.createElement("button");
+   deleteButton.type = "button";
+   deleteButton.className = "delete-button";
+   deleteButton.textContent = "Supprimer";
+
+   cardActions.append(deleteButton);
+
     const titleRow = document.createElement("div");
     titleRow.className = "plant-card-title-row";
     

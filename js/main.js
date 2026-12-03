@@ -1,4 +1,4 @@
-import { loadPlants,ajouterPlante,plants } from "./data.js";
+import { loadPlants,ajouterPlante,supprimerPlante,plants } from "./data.js";
 import{afficherPlantes,afficherKips} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
 
@@ -16,6 +16,7 @@ const plantQuantity = document.querySelector("#plantQuantity");
 const plantPrice = document.querySelector("#plantPrice");
 const plantImage = document.querySelector("#plantImage");
 const formError = document.querySelector("#formError");
+const plantList = document.querySelector("#plantList");
 openPlantForm.addEventListener("click", () => {
     plantDialog.showModal();
 });
@@ -74,7 +75,25 @@ const nameRegex = /^[\p{L}\p{M}0-9'’ -]{2,50}$/u;
     plantDialog.close();
 });
 
+plantList.addEventListener("click", (event) => {
+    const deleteButton = event.target.closest(".delete-button");
 
+    if (!deleteButton) return;
+
+    const card = deleteButton.closest(".plant-card");
+    const id = card.dataset.id;
+
+    const confirmation = confirm("Voulez-vous supprimer cette plante ?");
+
+    if (!confirmation) return;
+
+    supprimerPlante(id);
+
+    afficherPlantes(plants);
+
+    const kpis = calculerKpis(plants);
+    afficherKips(kpis);
+});
 async function init(){
     const liste= await loadPlants();
     afficherPlantes(liste);
