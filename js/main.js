@@ -19,6 +19,7 @@ const formError = document.querySelector("#formError");
 const plantList = document.querySelector("#plantList");
 const plantIdInput = document.querySelector("#plantId");
 const formTitle = document.querySelector("#formTitle");
+const searchInput = document.querySelector("#searchInput");
 function resetForm() {
     plantForm.reset();
     plantIdInput.value = "";
@@ -131,6 +132,14 @@ plantList.addEventListener("click", (event) => {
     formError.hidden = true;
 
     plantDialog.showModal();
+});
+
+searchInput.addEventListener("input",()=>{
+    const recherche = searchInput.value.trim().toLowerCase();
+    const resultat = plants.filter((plant) =>
+    plant.name.toLowerCase().includes(recherche)||(plant.scientificName || "").toLowerCase().includes(recherche)
+);
+afficherPlantes(resultat)
 });
 async function init(){
     const liste= await loadPlants();
