@@ -10,7 +10,6 @@ export async function loadPlants() {
     plants = data.plants;
 
 
-    console.table(plants);
     return plants;
   } catch (error) {
     console.error(error);
@@ -25,7 +24,7 @@ export function ajouterPlante(
   watering,
   quantity,
   price,
-  image,
+  image
 ) {
   const nouvellePlante = {
     id: `plt-${Date.now()}`,
@@ -45,4 +44,34 @@ export function ajouterPlante(
 export function supprimerPlante(id) {
     plants = plants.filter(plant => plant.id !== id);
     return plants;
+}
+
+export function modifierPlante(
+  id,
+  name,
+  scientificName,
+  category,
+  exposition,
+  watering,
+  quantity,
+  price,
+  image
+) {
+  plants = plants.map((plant) =>
+    plant.id === id
+      ? {
+          ...plant,
+          name,
+          scientificName,
+          category,
+          exposition,
+          watering,
+          quantity: Number(quantity),
+          price: Number(price),
+          image
+        }
+      : plant
+  );
+
+  return plants;
 }
