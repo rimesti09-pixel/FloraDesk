@@ -1,4 +1,4 @@
-import { loadPlants,ajouterPlante,supprimerPlante,plants } from "./data.js";
+import { loadPlants,ajouterPlante,supprimerPlante,modifierPlante,plants } from "./data.js";
 import{afficherPlantes,afficherKips} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
 
@@ -17,15 +17,26 @@ const plantPrice = document.querySelector("#plantPrice");
 const plantImage = document.querySelector("#plantImage");
 const formError = document.querySelector("#formError");
 const plantList = document.querySelector("#plantList");
+const plantIdInput = document.querySelector("#plantId");
+const formTitle = document.querySelector("#formTitle");
+function resetForm() {
+    plantForm.reset();
+    plantIdInput.value = "";
+    formTitle.textContent = "Ajouter une plante";
+    formError.hidden = true;
+}
 openPlantForm.addEventListener("click", () => {
+        resetForm();
     plantDialog.showModal();
 });
 
 closePlantDialog.addEventListener("click", () => {
+        resetForm();
     plantDialog.close();
 });
 
 cancelPlantForm.addEventListener("click", () => {
+        resetForm();
     plantDialog.close();
 });
 plantForm.addEventListener("submit", (event) => {
@@ -55,23 +66,22 @@ const nameRegex = /^[\p{L}\p{M}0-9'’ -]{2,50}$/u;
         return;
     }
 
-    ajouterPlante(
-        name,
-        scientificName,
-        category,
-        exposition,
-        watering,
-        quantity,
-        price,
-        image
-    );
+    const id = plantIdInput.value;
+
+if (id) {
+    modifierPlante(id, name, scientificName, category,
+        exposition, watering, quantity, price, image);
+} else {
+    ajouterPlante(name, scientificName, category,
+        exposition, watering, quantity, price, image);
+}
 
     afficherPlantes(plants);
 
     const kpis = calculerKpis(plants);
     afficherKips(kpis);
 
-    plantForm.reset();
+    resetForm();
     plantDialog.close();
 });
 
@@ -93,6 +103,34 @@ plantList.addEventListener("click", (event) => {
 
     const kpis = calculerKpis(plants);
     afficherKips(kpis);
+});
+
+plantList.addEventListener("click", (event) => {
+    const editButton = event.target.closest(".edit-button");
+
+    if (!editButton) return;
+
+    const card = editButton.closest(".plant-card");
+    const id = card.dataset.id;
+
+    const plant = plants.find((item) => item.id === id);
+
+    if (!plant) return;
+
+    plantIdInput.value = plant.id;
+    plantName.value = plant.name;
+    plantScientificName.value = plant.scientificName || "";
+    plantCategory.value = plant.category;
+    plantExposition.value = plant.exposition;
+    plantWatering.value = plant.watering;
+    plantQuantity.value = plant.quantity;
+    plantPrice.value = plant.price;
+    plantImage.value = plant.image || "";
+
+    formTitle.textContent = "Modifier une plante";
+    formError.hidden = true;
+
+    plantDialog.showModal();
 });
 async function init(){
     const liste= await loadPlants();
