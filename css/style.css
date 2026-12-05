@@ -28,7 +28,7 @@ body {
     margin: auto;
 }
 
-/* HEADER */
+
 .header {
     background: var(--green);
     padding: 20px 5%;
@@ -54,7 +54,7 @@ body {
     text-decoration: none;
 }
 
-/* ACCUEIL */
+
 .welcome-panel {
     background: var(--green);
     color: var(--white);
@@ -73,7 +73,7 @@ body {
     margin-top: 15px;
 }
 
-/* WEATHER */
+
 .weather-panel,
 .alerts-section {
     background: var(--white);
@@ -129,7 +129,6 @@ body {
     margin-top: 15px;
 }
 
-/* KPIs */
 .stats-section {
     margin-bottom: 35px;
 }
@@ -164,7 +163,6 @@ body {
     margin-top: 10px;
 }
 
-/* INVENTORY */
 .inventory-section {
     margin-bottom: 35px;
 }
@@ -186,7 +184,7 @@ body {
     background: var(--white);
 }
 
-/* PLANT CARDS */
+
 .plants-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -235,7 +233,6 @@ body {
     font-size: 10px;
 }
 
-/* BUTTONS */
 .plant-card-actions {
     display: flex;
     gap: 8px;
@@ -263,15 +260,13 @@ button {
     color: var(--white);
 }
 
-/* EMPTY STATE */
+
 .empty-state {
     background: var(--white);
     padding: 25px;
     text-align: center;
     border-radius: 10px;
 }
-
-/* FORM */
 dialog {
     width: 90%;
     max-width: 600px;
@@ -334,7 +329,17 @@ dialog {
     color: var(--text);
 }
 
-/* FOOTER */
+.field-error {
+    color: #c0392b;
+    font-size: 12px;
+    display: block;
+    margin-top: 5px;
+}
+.field-error:not(:empty) {
+    display: block;
+    visibility: visible;
+}
+
 .footer {
     background: var(--green);
     color: var(--white);
@@ -342,7 +347,6 @@ dialog {
     padding: 20px;
 }
 
-/* TABLET */
 @media (max-width: 900px) {
     .plants-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -353,7 +357,6 @@ dialog {
     }
 }
 
-/* PHONE */
 @media (max-width: 600px) {
     .header {
         flex-direction: column;
