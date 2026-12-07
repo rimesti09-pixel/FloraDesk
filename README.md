@@ -11,8 +11,8 @@ Application web de gestion d'inventaire pour une pépinière.
 - Consulter la météo selon la ville.
 
 ## Technologies
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
 - Open-Meteo API
 - Git & GitHub
