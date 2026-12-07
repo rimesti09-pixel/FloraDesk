@@ -1,12 +1,17 @@
 import { loadPlants,ajouterPlante,supprimerPlante,modifierPlante,plants } from "./data.js";
 import{afficherPlantes,afficherKips} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
+import { validerNom, validerQuantite, validerPrix } from "./validation.js";
+
+
 
 const plantDialog = document.querySelector("#plantDialog");
 const plantForm = document.querySelector("#plantForm");
 const openPlantForm = document.querySelector("#openPlantForm");
 const closePlantDialog = document.querySelector("#closePlantDialog");
 const cancelPlantForm = document.querySelector("#cancelPlantForm");
+
+
 const plantName = document.querySelector("#plantName");
 const plantCategory = document.querySelector("#plantCategory");
 const plantExposition = document.querySelector("#plantExposition");
@@ -15,10 +20,14 @@ const plantWatering = document.querySelector("#plantWatering");
 const plantQuantity = document.querySelector("#plantQuantity");
 const plantPrice = document.querySelector("#plantPrice");
 const plantImage = document.querySelector("#plantImage");
+
+
 const formError = document.querySelector("#formError");
 const plantList = document.querySelector("#plantList");
 const plantIdInput = document.querySelector("#plantId");
 const formTitle = document.querySelector("#formTitle");
+
+
 const searchInput = document.querySelector("#searchInput");
 const categoryFilter = document.querySelector("#categoryFilter");
 const nameError = document.querySelector("#nameError");
@@ -26,6 +35,16 @@ const quantityError = document.querySelector("#quantityError");
 const priceError =document.querySelector("#priceError");
 const sortSelect = document.querySelector("#sortSelect");
 
+
+const weatherForm = document.querySelector("#weatherForm");
+const weatherCity = document.querySelector("#weatherCity");
+const weatherStatus = document.querySelector("#weatherStatus");
+const weatherTemp = document.querySelector("#weatherTemp");
+const weatherCondition = document.querySelector("#weatherCondition");
+const weatherLocation = document.querySelector("#weatherLocation");
+const weatherWind = document.querySelector("#weatherWind");
+const weatherRain = document.querySelector("#weatherRain");
+const weatherAdvice = document.querySelector("#weatherAdvice");
 
 function resetForm() {
     plantForm.reset();
@@ -67,36 +86,37 @@ const price = plantPrice.value;
 const image = plantImage.value.trim();
 
 
-const nameRegex = /^[a-zA-ZÀ-ÿ\s'-]{2,50}$/;
-    const quantityRegex = /^\d+$/;
-    const priceRegex = /^(0|[1-9]\d*)(\.\d{1,2})?$/;
-
-   if (!nameRegex.test(name)) {
+  if (!validerNom(name)) {
     nameError.textContent = "Nom invalide : 2 à 50 lettres.";
-}else{
-    nameError.textContent="";
+} else {
+    nameError.textContent = "";
 }
 
-    if (!quantityRegex.test(quantity)) {
-     quantityError.textContent = "La quantité doit être un nombre entier positif.";
+if (!validerQuantite(quantity)) {
+    quantityError.textContent = "La quantité doit être un nombre entier positif.";
+} else {
+    quantityError.textContent = "";
+}
 
-    }else{
-    quantityError.textContent="";
-    }
-    if (!priceRegex.test(price)) {
+if (!validerPrix(price)) {
     priceError.textContent = "Prix invalide : saisissez un prix positif.";
-}else {
-
-priceError.textContent = "";
+} else {
+    priceError.textContent = "";
 }
 
-    if (
-        !nameRegex.test(name) ||
-        !quantityRegex.test(quantity) ||
-        !priceRegex.test(price)
-    ) {
-        return;
-    }
+if (
+    !validerNom(name) ||
+    !validerQuantite(quantity) ||
+    !validerPrix(price)
+) {
+    return;
+}
+    
+if (!category || !exposition || !watering) {
+    formError.textContent = "Veuillez remplir tous les champs obligatoires.";
+    formError.hidden = false;
+    return;
+}
 
     const id = plantIdInput.value;
 
@@ -108,7 +128,7 @@ if (id) {
         exposition, watering, quantity, price, image);
 }
 
-    afficherPlantes(plants);
+    filtrerPlantes();
 
     const kpis = calculerKpis(plants);
     afficherKips(kpis);
@@ -131,7 +151,7 @@ plantList.addEventListener("click", (event) => {
 
     supprimerPlante(id);
 
-    afficherPlantes(plants);
+    filtrerPlantes();
 
     const kpis = calculerKpis(plants);
     afficherKips(kpis);
@@ -207,7 +227,101 @@ function trierPlantes(liste) {
     return resultat;
 }
 
+async function getCoordinates(city) {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=fr&format=json`;
 
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la recherche");
+    }
+
+    const data = await response.json();
+
+    if (!data.results || data.results.length === 0) {
+        throw new Error("Ville introuvable");
+    }
+
+    const latitude = data.results[0].latitude;
+    const longitude = data.results[0].longitude;
+
+    return { latitude, longitude };
+}
+async function getWeather(latitude, longitude) {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Erreur lors du chargement de la météo");
+    }
+
+    const data = await response.json();
+
+    return data.current;
+}
+function getWeatherDescription(code) {
+    if (code === 0) return "Ciel dégagé";
+    else if (code <= 3) return "Nuageux";
+    else if (code <= 48) return "Brouillard";
+    else if (code <= 67) return "Pluie";
+    else if (code <= 77) return "Neige";
+    else if (code <= 82) return "Averses";
+    else if (code >= 95) return "Orage";
+
+    return "Conditions variables";
+}
+
+function getWeatherAdvice(temperature, precipitation) {
+    if (precipitation > 0) {
+        return "Risque de pluie : réduire l'arrosage.";
+    } else if (temperature >= 30) {
+        return "Forte chaleur : surveiller les plantes.";
+    } else {
+        return "Conditions normales : vérifier le sol.";
+    }
+}
+
+
+
+weatherForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const city = weatherCity.value.trim();
+
+    weatherStatus.textContent = "Chargement...";
+
+    if (!city) {
+    weatherStatus.textContent = "Veuillez saisir une ville.";
+    return;
+}
+
+    try {
+        const coordinates = await getCoordinates(city);
+
+        const weather = await getWeather(
+            coordinates.latitude,
+            coordinates.longitude
+        );
+
+        weatherLocation.textContent = city;
+        weatherTemp.textContent = `${weather.temperature_2m} °C`;
+        weatherWind.textContent = `${weather.wind_speed_10m} km/h`;
+        weatherRain.textContent = `${weather.precipitation} mm`;
+
+        weatherCondition.textContent =
+            getWeatherDescription(weather.weather_code);
+
+        weatherAdvice.textContent =
+            getWeatherAdvice(weather.temperature_2m, weather.precipitation);
+
+        weatherStatus.textContent = "Météo mise à jour.";
+
+    } catch (error) {
+        weatherStatus.textContent = error.message;
+        weatherAdvice.textContent = "";
+}
+});
 async function init(){
     const liste= await loadPlants();
     filtrerPlantes();
@@ -216,3 +330,6 @@ async function init(){
     afficherKips(kpis);
 }
 init(); 
+
+
+
