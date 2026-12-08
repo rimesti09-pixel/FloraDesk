@@ -346,6 +346,15 @@ dialog {
     z-index: 1000;
 }
 
+.stock-alert {
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    background-color: #fff1e9;
+    color: #a64b2a;
+    border-left: 4px solid #c77b4a;
+    border-radius: 8px;
+    font-weight: 500;
+}
 .footer {
     background: var(--green);
     color: var(--white);
