@@ -18,10 +18,14 @@ export function validerPrix(price) {
 
 
 export function validerImage(image) {
-    const imageRegex = /^https?:\/\/\S+\.(jpe?g|png|webp|gif|svg)$/i;
-    if (image.trim() === "") {
-        return true;
-    }
+    
+if (image.trim() === "") return true;
 
-    return imageRegex.test(image.trim());
+    try {
+        const url = new URL(image.trim());
+        
+        return url.protocol === "https:" || url.protocol === "http:";
+    } catch {
+        return false;
+    }
 }
