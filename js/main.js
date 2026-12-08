@@ -1,5 +1,5 @@
 import { loadPlants,ajouterPlante,supprimerPlante,modifierPlante,plants } from "./data.js";
-import{afficherPlantes,afficherKips} from "./ui.js";
+import{afficherPlantes,afficherKips,afficherAlertes} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
 import { validerNom, validerQuantite, validerPrix ,validerImage} from "./validation.js";
 
@@ -135,6 +135,8 @@ if (!category || !exposition || !watering) {
 if (id) {
     modifierPlante(id, name, scientificName, category,
         exposition, watering, quantityNumber, priceNumber, image);
+        
+        inventoryStatus.textContent = "Plante modifiée avec succès.";
 } else {
     ajouterPlante(name, scientificName, category,
         exposition, watering, quantityNumber, priceNumber, image);
@@ -145,8 +147,7 @@ if (id) {
 
     filtrerPlantes();
 
-    const kpis = calculerKpis(plants);
-    afficherKips(kpis);
+    actualiserAlertesEtKpis();
 
     resetForm();
     plantDialog.close();
@@ -168,8 +169,9 @@ plantList.addEventListener("click", (event) => {
 
     filtrerPlantes();
 
-    const kpis = calculerKpis(plants);
-    afficherKips(kpis);
+    actualiserAlertesEtKpis();
+
+    inventoryStatus.textContent="Plante supprimée avec succès."
 });
 
 plantList.addEventListener("click", (event) => {
@@ -200,7 +202,7 @@ plantList.addEventListener("click", (event) => {
     quantityError.textContent="";
     priceError.textContent="";
     imageError.textContent="";
-    
+
     plantDialog.showModal();
 });
 function filtrerPlantes(){
@@ -222,6 +224,8 @@ afficherPlantes(plantesTriees);
 sortSelect.addEventListener("change", filtrerPlantes);
 searchInput.addEventListener("input",filtrerPlantes);
 categoryFilter.addEventListener("change",filtrerPlantes);
+
+
 
 function trierPlantes(liste) {
     const choix = sortSelect.value;
@@ -339,15 +343,30 @@ weatherForm.addEventListener("submit", async (event) => {
         weatherAdvice.textContent = "";
 }
 });
+
+function actualiserAlertesEtKpis() {
+    const kpis = calculerKpis(plants);
+
+    afficherKips(kpis);
+    afficherAlertes(plants);
+}
+
+
+
 async function init(){
   try{ 
-     const liste= await loadPlants();
+    await loadPlants();
+
     filtrerPlantes();
 
-    const kpis = calculerKpis(liste)
-    afficherKips(kpis);
+    actualiserAlertesEtKpis();
+    
 } catch (error) {
         console.error("Erreur :", error);
+        inventoryStatus.textContent=
+                    "Erreur lors du chargement des plantes.";
+
+
     }
 }
 
