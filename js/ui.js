@@ -9,6 +9,7 @@ export function afficherPlantes(liste) {
   if (liste.length === 0) {
     emptyState.hidden = false;
     return;
+
   }
   emptyState.hidden = true;
 
@@ -18,9 +19,24 @@ export function afficherPlantes(liste) {
     card.dataset.id = plant.id;
 
     const image = document.createElement("img");
-    image.src = plant.image || "./images/default-plant.png";
-    image.alt = plant.name;
-    card.append(image);
+image.alt = plant.name;
+
+image.onload = () => {
+  console.log("Image loaded:", image.src);
+};
+
+image.onerror = () => {
+  console.log("Image failed:", image.src);
+
+  image.onerror = null;
+  image.src = "./images/default-plant.png";
+};
+
+image.src = plant.image || "./images/default-plant.png";
+
+card.append(image);
+    console.log("Image path:", image.src);
+console.log("Image exists:", image.complete, image.naturalWidth);
 
     const content = document.createElement("div");
     content.className = "plant-card-content";
@@ -78,4 +94,27 @@ export function afficherKips(Kips) {
   totalStock.textContent = Kips.totalQuantity.toLocaleString("en-US");
   totalValue.textContent = Kips.totalValue.toLocaleString("en-US") + " DH";
   lowStock.textContent = Kips.lowStock;
+}
+
+export function afficherAlertes(liste) {
+  const alertsList = document.querySelector("#alertsList");
+
+  alertsList.textContent = "";
+
+  const plantesCritiques = liste.filter((plant) => plant.quantity <= 5);
+
+  if (plantesCritiques.length === 0) {
+    alertsList.textContent = "Aucune alerte de stock.";
+    return;
+  }
+
+  plantesCritiques.forEach((plant) => {
+    const alert = document.createElement("div");
+
+    alert.classList.add("stock-alert");
+
+    alert.textContent = `${plant.name} : ${plant.quantity} unité(s) restante(s)`;
+
+    alertsList.appendChild(alert);
+  });
 }
