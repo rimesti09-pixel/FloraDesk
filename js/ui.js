@@ -18,7 +18,7 @@ export function afficherPlantes(liste) {
     card.dataset.id = plant.id;
 
     const image = document.createElement("img");
-    image.src = plant.image;
+    image.src = plant.image || "./images/default-plant.png";
     image.alt = plant.name;
     card.append(image);
 

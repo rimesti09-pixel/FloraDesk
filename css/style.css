@@ -340,6 +340,12 @@ dialog {
     visibility: visible;
 }
 
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
 .footer {
     background: var(--green);
     color: var(--white);

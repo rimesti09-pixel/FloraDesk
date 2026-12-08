@@ -7,7 +7,7 @@ export async function loadPlants() {
       throw new Error(`Erreur${response.status}`);
     }
     const data = await response.json();
-    plants = data.plants;
+    plants = data.plants || [];
 
 
     return plants;

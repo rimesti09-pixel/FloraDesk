@@ -1,7 +1,7 @@
 import { loadPlants,ajouterPlante,supprimerPlante,modifierPlante,plants } from "./data.js";
 import{afficherPlantes,afficherKips} from "./ui.js";
 import { calculerKpis } from "./kpis.js";
-import { validerNom, validerQuantite, validerPrix } from "./validation.js";
+import { validerNom, validerQuantite, validerPrix ,validerImage} from "./validation.js";
 
 
 
@@ -26,6 +26,7 @@ const formError = document.querySelector("#formError");
 const plantList = document.querySelector("#plantList");
 const plantIdInput = document.querySelector("#plantId");
 const formTitle = document.querySelector("#formTitle");
+const imageError = document.querySelector("#imageError");
 
 
 const searchInput = document.querySelector("#searchInput");
@@ -34,6 +35,7 @@ const nameError = document.querySelector("#nameError");
 const quantityError = document.querySelector("#quantityError");
 const priceError =document.querySelector("#priceError");
 const sortSelect = document.querySelector("#sortSelect");
+const inventoryStatus = document.querySelector("#inventoryStatus");
 
 
 const weatherForm = document.querySelector("#weatherForm");
@@ -56,6 +58,7 @@ function resetForm() {
      nameError.textContent = "";
      quantityError.textContent="";
      priceError.textContent="";
+     imageError.textContent="";
 }
 openPlantForm.addEventListener("click", () => {
         resetForm();
@@ -72,6 +75,7 @@ cancelPlantForm.addEventListener("click", () => {
     plantDialog.close();
 });
 plantForm.addEventListener("submit", (event) => {
+
 event.preventDefault();
 
 formError.hidden = true;
@@ -84,10 +88,12 @@ const watering = plantWatering.value;
 const quantity = plantQuantity.value;
 const price = plantPrice.value;
 const image = plantImage.value.trim();
+const quantityNumber = Number(quantity);
+const priceNumber = Number(price.replace(",", "."));
 
 
   if (!validerNom(name)) {
-    nameError.textContent = "Nom invalide : 2 à 50 lettres.";
+    nameError.textContent = "Nom invalide : 2 à 40 lettres.";
 } else {
     nameError.textContent = "";
 }
@@ -103,11 +109,17 @@ if (!validerPrix(price)) {
 } else {
     priceError.textContent = "";
 }
+if (!validerImage(image)) {
+    imageError.textContent = "URL d'image invalide.";
+} else {
+    imageError.textContent = "";
+}
 
 if (
     !validerNom(name) ||
     !validerQuantite(quantity) ||
-    !validerPrix(price)
+    !validerPrix(price)||
+    !validerImage(image)
 ) {
     return;
 }
@@ -122,10 +134,13 @@ if (!category || !exposition || !watering) {
 
 if (id) {
     modifierPlante(id, name, scientificName, category,
-        exposition, watering, quantity, price, image);
+        exposition, watering, quantityNumber, priceNumber, image);
 } else {
     ajouterPlante(name, scientificName, category,
-        exposition, watering, quantity, price, image);
+        exposition, watering, quantityNumber, priceNumber, image);
+        
+        inventoryStatus.textContent = "Plante ajoutée avec succès.";
+
 }
 
     filtrerPlantes();
@@ -184,6 +199,8 @@ plantList.addEventListener("click", (event) => {
     nameError.textContent = "";
     quantityError.textContent="";
     priceError.textContent="";
+    imageError.textContent="";
+    
     plantDialog.showModal();
 });
 function filtrerPlantes(){
@@ -323,12 +340,17 @@ weatherForm.addEventListener("submit", async (event) => {
 }
 });
 async function init(){
-    const liste= await loadPlants();
+  try{ 
+     const liste= await loadPlants();
     filtrerPlantes();
 
     const kpis = calculerKpis(liste)
     afficherKips(kpis);
+} catch (error) {
+        console.error("Erreur :", error);
+    }
 }
+
 init(); 
 
 
